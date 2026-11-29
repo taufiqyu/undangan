@@ -3,24 +3,46 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import api from '@/services/api'
 
+// TIPE DATA TEMA
+export interface Tema {
+  id: string
+  nama: string
+  deskripsi: string
+}
+
+// TIPE DATA PRODUK
+export interface Produk {
+  id: string
+  tema_id: string
+  nama: string
+  deskripsi: string
+  thumbnail: string
+  preview_url: string
+  harga: number
+  premium: boolean
+}
+
 export const useCatalogStore = defineStore('catalog', () => {
+
   // DATA UTAMA
-  const tema = ref([])
-  const produk = ref([])
+  const tema = ref<Tema[]>([])
+  const produk = ref<Produk[]>([])
 
   const loading = ref(false)
-  const error = ref(null)
+  const error = ref<string | null>(null)
   const initialized = ref(false)
 
   // FILTER
-  const filterTema = ref(null)
-  const filterPremium = ref(null)
+  const filterTema = ref<string | null>(null)
+  const filterPremium = ref<boolean | null>(null)
 
-  // SEMUA PRODUK BERDASARKAN FILTER
+  // PRODUK BERDASARKAN FILTER
   const filteredProduk = computed(() => {
     return produk.value.filter(item => {
+
       const cocokTema =
-        !filterTema.value || item.tema_id === filterTema.value
+        !filterTema.value ||
+        item.tema_id === filterTema.value
 
       const cocokPremium =
         filterPremium.value === null ||
@@ -40,8 +62,9 @@ export const useCatalogStore = defineStore('catalog', () => {
     produk.value.filter(item => !item.premium)
   )
 
-  // MEMUAT DATA SEKALI
-  async function init(force = false) {
+  // MEMUAT DATA DARI API
+  async function init(force = false): Promise<void> {
+
     if (initialized.value && !force) return
 
     loading.value = true
@@ -49,29 +72,36 @@ export const useCatalogStore = defineStore('catalog', () => {
 
     try {
       const [temaRes, produkRes] = await Promise.all([
-        api.get('/tema'),
-        api.get('/produk'),
+        api.get<Tema[]>('/tema'),
+        api.get<Produk[]>('/produk'),
       ])
 
       tema.value = temaRes.data
       produk.value = produkRes.data
 
       initialized.value = true
-    } catch (err) {
-      error.value = err.response?.data?.detail || err.message
+
+    } catch (err: unknown) {
+
+      error.value =
+        err instanceof Error
+          ? err.message
+          : 'Gagal memuat katalog'
+
       throw err
+
     } finally {
       loading.value = false
     }
   }
 
   // FILTER TEMA
-  function setTema(id = null) {
+  function setTema(id: string | null = null) {
     filterTema.value = id
   }
 
   // FILTER PREMIUM
-  function setPremium(value = null) {
+  function setPremium(value: boolean | null = null) {
     filterPremium.value = value
   }
 
@@ -81,13 +111,13 @@ export const useCatalogStore = defineStore('catalog', () => {
     filterPremium.value = null
   }
 
-  // DETAIL PRODUK DARI CACHE
-  function getProdukById(id) {
+  // CARI PRODUK BERDASARKAN ID
+  function getProdukById(id: string): Produk | null {
     return produk.value.find(item => item.id === id) || null
   }
 
-  // TEMA DARI CACHE
-  function getTemaById(id) {
+  // CARI TEMA BERDASARKAN ID
+  function getTemaById(id: string): Tema | null {
     return tema.value.find(item => item.id === id) || null
   }
 
@@ -100,6 +130,7 @@ export const useCatalogStore = defineStore('catalog', () => {
 
     filterTema,
     filterPremium,
+
     filteredProduk,
     produkPremium,
     produkGratis,
@@ -108,6 +139,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     setTema,
     setPremium,
     resetFilter,
+
     getProdukById,
     getTemaById,
   }
