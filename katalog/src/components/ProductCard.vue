@@ -9,40 +9,43 @@ defineEmits<{ select: [produk: Produk] }>()
 
 <template>
   <article
-    class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-xl"
+    class="group relative cursor-pointer overflow-hidden rounded-2xl bg-neutral-900 ring-1 ring-white/10 transition duration-300 hover:ring-amber-300/50"
     @click="$emit('select', produk)"
   >
-    <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
-      <div class="size-full transition duration-500 group-hover:scale-105">
+    <div class="relative aspect-[4/5]">
+      <div class="absolute inset-0 transition duration-700 group-hover:scale-110">
         <ProductImage :src="produk.thumbnail" :alt="produk.nama" />
       </div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+
       <span
         v-if="produk.premium"
-        class="absolute left-3 top-3 rounded-full bg-amber-400 px-2.5 py-1 text-xs font-bold text-amber-950 shadow"
+        class="absolute left-2.5 top-2.5 rounded-full border border-amber-300/60 bg-black/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-amber-200 backdrop-blur"
       >
-        ★ Premium
+        Premium
       </span>
-    </div>
 
-    <div class="flex flex-1 flex-col p-4">
-      <p class="text-xs font-medium text-indigo-600">{{ temaNama || '—' }}</p>
-      <h3 class="mt-0.5 font-semibold leading-snug">{{ produk.nama }}</h3>
-      <p class="mt-1 line-clamp-2 text-sm text-slate-500">{{ produk.deskripsi }}</p>
+      <a
+        v-if="produk.preview_url"
+        :href="produk.preview_url"
+        target="_blank"
+        rel="noopener"
+        aria-label="Buka preview"
+        class="absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-full bg-white/15 text-sm backdrop-blur transition hover:bg-amber-300 hover:text-neutral-900"
+        @click.stop
+      >
+        ↗
+      </a>
 
-      <div class="mt-auto flex items-center justify-between pt-4">
-        <span class="text-lg font-bold" :class="produk.harga > 0 ? 'text-slate-900' : 'text-emerald-600'">
-          {{ rupiah(produk.harga) }}
-        </span>
-        <a
-          v-if="produk.preview_url"
-          :href="produk.preview_url"
-          target="_blank"
-          rel="noopener"
-          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-indigo-500 hover:text-indigo-600"
-          @click.stop
-        >
-          Preview
-        </a>
+      <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+        <p class="text-[10px] uppercase tracking-[0.2em] text-amber-200/80">{{ temaNama || '—' }}</p>
+        <h3 class="mt-1 font-serif text-lg leading-tight sm:text-xl">{{ produk.nama }}</h3>
+        <div class="mt-2 flex items-center justify-between text-sm">
+          <span :class="produk.harga > 0 ? 'text-white' : 'text-emerald-300'">{{ rupiah(produk.harga) }}</span>
+          <span class="translate-x-1 text-xs text-neutral-300 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100">
+            Detail →
+          </span>
+        </div>
       </div>
     </div>
   </article>

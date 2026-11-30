@@ -32,52 +32,68 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="produk"
-        class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 backdrop-blur-sm sm:items-center sm:p-6"
+        class="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-md sm:items-center sm:p-6"
         @click.self="emit('close')"
       >
-        <div class="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-          <div class="relative aspect-video bg-slate-100">
-            <ProductImage :src="produk.thumbnail" :alt="produk.nama" />
+        <div
+          class="grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-neutral-900 text-neutral-100 ring-1 ring-white/10 sm:rounded-3xl md:grid-cols-2"
+        >
+          <!-- Gambar -->
+          <div class="relative aspect-[4/3] md:aspect-auto md:min-h-[30rem]">
+            <div class="absolute inset-0">
+              <ProductImage :src="produk.thumbnail" :alt="produk.nama" />
+            </div>
+            <span
+              v-if="produk.premium"
+              class="absolute left-3 top-3 rounded-full border border-amber-300/60 bg-black/40 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-amber-200 backdrop-blur"
+            >
+              Premium
+            </span>
             <button
-              class="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/90 text-lg shadow hover:bg-white"
+              class="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-black/50 backdrop-blur transition hover:bg-amber-300 hover:text-neutral-900 md:hidden"
               aria-label="Tutup"
               @click="emit('close')"
             >
               ✕
             </button>
-            <span
-              v-if="produk.premium"
-              class="absolute left-3 top-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-amber-950 shadow"
-            >
-              ★ Premium
-            </span>
           </div>
 
-          <div class="p-6">
-            <p class="text-sm font-medium text-indigo-600">{{ temaNama || '—' }}</p>
-            <h2 class="mt-1 text-2xl font-bold">{{ produk.nama }}</h2>
-            <p class="mt-3 whitespace-pre-line text-slate-600">{{ produk.deskripsi }}</p>
+          <!-- Detail -->
+          <div class="relative flex flex-col p-6 sm:p-8">
+            <button
+              class="absolute right-4 top-4 hidden size-9 items-center justify-center rounded-full border border-white/15 transition hover:bg-amber-300 hover:text-neutral-900 md:flex"
+              aria-label="Tutup"
+              @click="emit('close')"
+            >
+              ✕
+            </button>
 
-            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
-              <span class="text-2xl font-bold" :class="produk.harga > 0 ? '' : 'text-emerald-600'">
+            <p class="text-xs uppercase tracking-[0.25em] text-amber-300">{{ temaNama || '—' }}</p>
+            <h2 class="mt-3 font-serif text-3xl leading-tight">{{ produk.nama }}</h2>
+            <p class="mt-4 whitespace-pre-line leading-relaxed text-neutral-400">{{ produk.deskripsi }}</p>
+
+            <div class="mt-auto pt-8">
+              <p class="text-xs uppercase tracking-widest text-neutral-500">Harga</p>
+              <p class="font-serif text-3xl" :class="produk.harga > 0 ? 'text-white' : 'text-emerald-300'">
                 {{ rupiah(produk.harga) }}
-              </span>
-              <div class="flex gap-2">
+              </p>
+
+              <div class="mt-5 flex flex-col gap-2 sm:flex-row">
+                <button
+                  class="flex-1 rounded-full bg-amber-300 px-6 py-3 text-sm font-semibold text-neutral-900 transition hover:bg-amber-200"
+                  @click="emit('pilih', produk)"
+                >
+                  Pilih desain ini
+                </button>
                 <a
                   v-if="produk.preview_url"
                   :href="produk.preview_url"
                   target="_blank"
                   rel="noopener"
-                  class="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold hover:border-indigo-500 hover:text-indigo-600"
+                  class="rounded-full border border-white/20 px-6 py-3 text-center text-sm font-semibold transition hover:border-amber-300 hover:text-amber-200"
                 >
-                  Lihat Preview
+                  Preview ↗
                 </a>
-                <button
-                  class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700"
-                  @click="emit('pilih', produk)"
-                >
-                  Pilih produk
-                </button>
               </div>
             </div>
           </div>

@@ -15,7 +15,7 @@ watch(() => props.src, () => (broken.value = false))
     class="size-full object-cover"
     @error="broken = true"
   />
-  <div v-else class="flex size-full items-center justify-center bg-slate-100 text-sm text-slate-400">
+  <div v-else class="flex size-full items-center justify-center bg-neutral-800 text-xs uppercase tracking-widest text-neutral-500">
     Tidak ada gambar
   </div>
 </template>
