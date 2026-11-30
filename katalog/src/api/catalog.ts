@@ -8,13 +8,13 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   return res.json() as Promise<T>
 }
 
-export const getTema = (signal?: AbortSignal) => request<Tema[]>('/tema', signal)
+export const getTema = (signal?: AbortSignal) => request<Tema[]>('/api/tema', signal)
 
 export const getProduk = (temaId?: string, signal?: AbortSignal) =>
   request<Produk[]>(
-    temaId ? `/produk?tema_id=${encodeURIComponent(temaId)}` : '/produk',
+    temaId ? `/api/produk?tema_id=${encodeURIComponent(temaId)}` : '/api/produk',
     signal,
   )
 
 export const getProdukById = (id: string, signal?: AbortSignal) =>
-  request<Produk>(`/produk/${encodeURIComponent(id)}`, signal)
+  request<Produk>(`/api/produk/${encodeURIComponent(id)}`, signal)
