@@ -1,20 +1,13 @@
-import { watch } from 'vue'
-import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useUndanganStore } from '../stores/undangan'
-import { resolveKode } from '../lib/kode'
 
-// Dipakai SEMUA tema: tentukan kode, muat data, kembalikan state-nya.
+// Dipakai SEMUA tema dan halaman gerbang. Kode dicari dari domain (lihat lib/kode.js),
+// bukan dari URL, dan dimuat sekali walau dipanggil dari beberapa komponen.
 export function useUndangan() {
-  const route = useRoute()
   const store = useUndanganStore()
   const { data, status } = storeToRefs(store)
 
-  watch(
-    () => resolveKode(route),
-    (kode) => store.muat(kode),
-    { immediate: true },
-  )
+  store.siapkan()
 
   return { store, data, status }
 }

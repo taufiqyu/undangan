@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUndangan } from '../../composables/useUndangan'
 import RsvpBox from '../../components/RsvpBox.vue'
+import { pesanStatus } from '../../lib/pesan'
 
 const route = useRoute()
 const { store, data, status } = useUndangan()
@@ -12,16 +13,7 @@ const tamu = computed(() => String(route.query.to || '').slice(0, 100))
 
 const card = 'rounded-2xl bg-white/85 p-6 text-center shadow backdrop-blur'
 
-const PESAN = {
-  nokode: ['Kode undangan tidak ada', 'Periksa kembali link undangan Anda.'],
-  notfound: ['Undangan tidak ditemukan', 'Periksa kembali link undangan Anda.'],
-  expired: ['Undangan sudah berakhir', 'Terima kasih atas perhatian Anda.'],
-  error: ['Gagal memuat undangan', 'Periksa koneksi Anda lalu muat ulang halaman.'],
-}
-const pesanStatus = computed(() => {
-  const [judul, isi] = PESAN[status.value] ?? PESAN.error
-  return { judul, isi }
-})
+const pesan = computed(() => pesanStatus(status.value))
 
 // Urutan tampil: pria lalu wanita
 const pasangan = computed(() =>
@@ -101,8 +93,8 @@ watch(
       class="grid min-h-screen place-items-center px-6 text-center"
     >
       <div>
-        <h1 class="font-serif text-2xl">{{ pesanStatus.judul }}</h1>
-        <p class="mt-2 text-stone-500">{{ pesanStatus.isi }}</p>
+        <h1 class="font-serif text-2xl">{{ pesan.judul }}</h1>
+        <p class="mt-2 text-stone-500">{{ pesan.isi }}</p>
       </div>
     </div>
 

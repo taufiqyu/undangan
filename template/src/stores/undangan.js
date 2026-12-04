@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
 import { api } from '../lib/api'
+import { resolveKode } from '../lib/kode'
 
 const KODE_VALID = /^[a-zA-Z0-9_-]{3,64}$/
+
+// Permintaan yang sedang berjalan, dibagi ke semua pemanggil (gerbang + tema)
+let sedang = null
 
 // Pakai peran (pria/wanita) kalau ada; data lama tanpa peran jatuh ke urutan list
 function cari(data, peran, urutan) {
@@ -12,9 +16,10 @@ function cari(data, peran, urutan) {
 
 export const useUndanganStore = defineStore('undangan', {
   state: () => ({
-    kode: null,
+    kode: null, // hanya di memori, tidak pernah masuk URL
+    tema: null, // dari pengaturan domain
     data: null,
-    // idle | loading | ok | nokode | notfound | expired | error
+    // idle | loading | ok | nodomain | notfound | expired | error
     status: 'idle',
     rsvp: [],
   }),
@@ -31,29 +36,37 @@ export const useUndanganStore = defineStore('undangan', {
   },
 
   actions: {
-    async muat(kode) {
-      if (!kode) {
-        this.status = 'nokode'
-        return
+    // Aman dipanggil berkali-kali dari komponen mana pun
+    siapkan() {
+      if (this.status === 'ok') return Promise.resolve()
+      if (!sedang) {
+        sedang = this.muatSemua().finally(() => {
+          sedang = null
+        })
       }
-      if (!KODE_VALID.test(kode)) {
-        this.status = 'notfound'
-        return
-      }
-      if (this.kode === kode && this.status === 'ok') return
+      return sedang
+    },
 
-      this.kode = kode
+    async muatSemua() {
       this.status = 'loading'
-      this.data = null
-      this.rsvp = []
+      let tahap = 'domain'
 
       try {
-        const { data } = await api.get(`/api/undangan/${kode}`)
+        if (!this.kode) {
+          const { kode, tema } = await resolveKode()
+          if (!KODE_VALID.test(kode)) throw new Error('kode tidak valid')
+          this.kode = kode
+          this.tema = tema
+        }
+
+        tahap = 'undangan'
+        const { data } = await api.get(`/api/undangan/${this.kode}`)
         this.data = data
         this.status = 'ok'
       } catch (err) {
         const s = err.response?.status
-        this.status = s === 404 ? 'notfound' : s === 410 ? 'expired' : 'error'
+        this.status =
+          s === 404 ? (tahap === 'domain' ? 'nodomain' : 'notfound') : s === 410 ? 'expired' : 'error'
       }
     },
 
